@@ -291,6 +291,13 @@ html[data-theme="light"] .pv{color:#6b7280}
 .bg-btn{font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid rgba(0,150,255,.3);background:rgba(255,255,255,.05);
   color:#cfe3f7;cursor:pointer;font-family:inherit}
 .bg-btn:hover{border-color:#00ccff;color:#00ccff}
+.bg-palette{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px;min-height:26px;align-items:center}
+.bg-swatch{width:26px;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.35);cursor:pointer;padding:0;
+  box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .15s ease}
+.bg-swatch:hover{transform:translateY(-2px) scale(1.08)}
+.bg-palette-empty{font-size:11px;color:#7f93ad}
+html[data-theme="light"] .bg-swatch{border-color:rgba(0,0,0,.15)}
+html[data-theme="light"] .bg-palette-empty{color:#6b7280}
 .bg-hint{font-size:11px;color:#7f93ad;margin-top:10px;line-height:1.6}
 .bg-chk{display:flex;align-items:center;gap:6px;font-size:12px;color:#9fb3c8;margin-top:6px}
 .bg-chk input{margin:0}
@@ -1110,6 +1117,8 @@ const TOKEN_KEY = 'fx-token';
     <button class="bg-btn" id="bgUrlApply" type="button">用链接</button>
     <button class="bg-btn" id="bgImgClear" type="button">清除图片</button>
   </div>
+  <label>从图中取色（着色器采样，点色块设为主题色）</label>
+  <div class="bg-palette" id="bgPalette"><span class="bg-palette-empty">上传图片后自动提取</span></div>
   <p class="bg-hint">主题色会同时应用到浅色和深色模式；设置只保存在本机浏览器，图片会自动压缩。</p>
 </div>
 <script>
@@ -1162,6 +1171,196 @@ const TOKEN_KEY = 'fx-token';
   function rgba(hex, a) {
     var c = rgb(hex);
     return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')';
+  }
+
+  var paletteEl = document.getElementById('bgPalette');
+
+  function paletteMsg(text) {
+    if (!paletteEl) return;
+    paletteEl.innerHTML = '';
+    var span = document.createElement('span');
+    span.className = 'bg-palette-empty';
+    span.textContent = text;
+    paletteEl.appendChild(span);
+  }
+
+  // 从着色器/像素数据里聚类出主色，返回 hex 数组
+  function extractColors(px, w, h) {
+    var bins = {};
+    for (var i = 0; i < w * h * 4; i += 4) {
+      if (px[i + 3] < 128) continue;
+      var r = px[i], g = px[i + 1], b = px[i + 2];
+      var mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      var l = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+      if (l < 0.05 || l > 0.95) continue;
+      var sat = mx ? (mx - mn) / mx : 0;
+      var key = ((r >> 4) << 8) | ((g >> 4) << 4) | (b >> 4);
+      var e = bins[key];
+      if (!e) e = bins[key] = { n: 0, r: 0, g: 0, b: 0 };
+      e.n++; e.r += r; e.g += g; e.b += b;
+    }
+    var list = [];
+    for (var k in bins) {
+      if (!Object.prototype.hasOwnProperty.call(bins, k)) continue;
+      var e2 = bins[k];
+      if (e2.n < 2) continue;
+      var rr = e2.r / e2.n, gg = e2.g / e2.n, bb = e2.b / e2.n;
+      var max2 = Math.max(rr, gg, bb), min2 = Math.min(rr, gg, bb);
+      var s2 = max2 ? (max2 - min2) / max2 : 0;
+      list.push({ r: rr, g: gg, b: bb, score: e2.n * (0.35 + s2 * 1.3) });
+    }
+    list.sort(function (a, b) { return b.score - a.score; });
+    function dist(a, b) {
+      var dr = a.r - b.r, dg = a.g - b.g, db = a.b - b.b;
+      return Math.sqrt(dr * dr + dg * dg + db * db);
+    }
+    function pick(minDist, limit) {
+      for (var j = 0; j < list.length && chosen.length < limit; j++) {
+        var c = list[j], ok = true;
+        for (var q = 0; q < chosen.length; q++) {
+          if (dist(c, chosen[q]) < minDist) { ok = false; break; }
+        }
+        if (ok) chosen.push(c);
+      }
+    }
+    var chosen = [];
+    pick(56, 6);
+    if (chosen.length < 3) pick(26, 6);
+    return chosen.map(function (c) { return hex2(c.r, c.g, c.b); });
+  }
+
+  // 用 WebGL 着色器对图片做降采样、提饱和、量化，再读回像素
+  function sampleByShader(img) {
+    if (!img || !img.width || !img.height) return null;
+    var size = 96;
+    var c = document.createElement('canvas');
+    c.width = size; c.height = size;
+    var gl = null;
+    try {
+      gl = c.getContext('webgl', { alpha: true, preserveDrawingBuffer: true }) ||
+           c.getContext('experimental-webgl', { alpha: true, preserveDrawingBuffer: true });
+    } catch (e) { gl = null; }
+    if (!gl) return null;
+
+    var vsSrc = 'attribute vec2 aPos; varying vec2 vUv; void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }';
+    var fsSrc = [
+      'precision mediump float;',
+      'uniform sampler2D uTex;',
+      'varying vec2 vUv;',
+      'void main() {',
+      '  vec4 c = texture2D(uTex, vUv);',
+      '  float l = dot(c.rgb, vec3(0.2126, 0.7152, 0.0722));',
+      '  vec3 boosted = clamp(mix(vec3(l), c.rgb, 1.35), 0.0, 1.0);',
+      '  if (l < 0.05 || l > 0.95) {',
+      '    gl_FragColor = vec4(0.0, 0.0, 0.0, 0.0);',
+      '  } else {',
+      '    boosted = floor(boosted * 15.0 + 0.5) / 15.0;',
+      '    gl_FragColor = vec4(boosted, 1.0);',
+      '  }',
+      '}'
+    ].join('\n');
+
+    function compile(type, src) {
+      var sh = gl.createShader(type);
+      if (!sh) return null;
+      gl.shaderSource(sh, src);
+      gl.compileShader(sh);
+      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) { gl.deleteShader(sh); return null; }
+      return sh;
+    }
+    var vs = compile(gl.VERTEX_SHADER, vsSrc);
+    var fs = compile(gl.FRAGMENT_SHADER, fsSrc);
+    if (!vs || !fs) return null;
+    var prog = gl.createProgram();
+    if (!prog) return null;
+    gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
+    gl.useProgram(prog);
+
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    var tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+
+    gl.viewport(0, 0, size, size);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+
+    var px = new Uint8Array(size * size * 4);
+    gl.readPixels(0, 0, size, size, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    var err = gl.getError();
+    try {
+      var lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+    } catch (e) { }
+    if (err && err !== gl.NO_ERROR) return null;
+    return extractColors(px, size, size);
+  }
+
+  function renderPalette(colors) {
+    if (!paletteEl) return;
+    paletteEl.innerHTML = '';
+    colors.forEach(function (col) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'bg-swatch';
+      b.style.background = col;
+      b.title = col + ' · 点击设为主题色';
+      b.setAttribute('aria-label', '使用图片颜色 ' + col + ' 作为主题色');
+      b.addEventListener('click', function () {
+        state.accent = col;
+        accentInput.value = col;
+        update();
+      });
+      paletteEl.appendChild(b);
+    });
+  }
+
+  function analyzeImage(img) {
+    paletteMsg('正在用着色器取色…');
+    // 先缩到小图，取色更快也更稳定
+    var sc = document.createElement('canvas');
+    var max = 160;
+    var k = Math.min(1, max / Math.max(img.width, img.height));
+    sc.width = Math.max(1, Math.round(img.width * k));
+    sc.height = Math.max(1, Math.round(img.height * k));
+    var ctx = sc.getContext('2d');
+    ctx.drawImage(img, 0, 0, sc.width, sc.height);
+
+    var colors = null;
+    try { colors = sampleByShader(sc); } catch (e) { colors = null; }
+    if (!colors || !colors.length) {
+      // 设备不支持 WebGL 时退回普通像素采样
+      try {
+        var data = ctx.getImageData(0, 0, sc.width, sc.height).data;
+        colors = extractColors(data, sc.width, sc.height);
+      } catch (e2) { colors = null; }
+    }
+    if (!colors || !colors.length) { paletteMsg('没取到合适的颜色，换张图试试'); return; }
+    renderPalette(colors);
+  }
+
+  function loadPaletteFromSrc(src) {
+    if (!paletteEl) return;
+    paletteMsg('正在读取图片…');
+    var img = new Image();
+    var isData = /^data:/.test(src);
+    if (!isData) img.crossOrigin = 'anonymous';
+    img.onload = function () { analyzeImage(img); };
+    img.onerror = function () {
+      paletteMsg(isData ? '读取图片颜色失败' : '该图片链接不允许跨域取色');
+    };
+    img.src = src;
   }
 
   function clearVars() {
@@ -1268,14 +1467,17 @@ const TOKEN_KEY = 'fx-token';
     autoInput.checked = true; g1Input.disabled = true; g2Input.disabled = true;
     accentInput.value = '#00ccff';
     urlInput.value = '';
+    paletteMsg('上传图片后自动提取');
   });
   document.getElementById('bgUrlApply').addEventListener('click', function () {
     var u = urlInput.value.trim();
     if (!u) { alert('请先粘贴图片链接'); return; }
     state.image = u; update();
+    loadPaletteFromSrc(u);
   });
   document.getElementById('bgImgClear').addEventListener('click', function () {
     state.image = ''; update();
+    paletteMsg('上传图片后自动提取');
   });
 
   fileInput.addEventListener('change', function () {
@@ -1286,6 +1488,7 @@ const TOKEN_KEY = 'fx-token';
     reader.onload = function () {
       var img = new Image();
       img.onload = function () {
+        analyzeImage(img);
         var max = 1600, w = img.width, h = img.height;
         if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
         var c = document.createElement('canvas');
@@ -1317,6 +1520,7 @@ const TOKEN_KEY = 'fx-token';
   if (state.g1) g1Input.value = state.g1;
   if (state.g2) g2Input.value = state.g2;
   applyAll();
+  if (state.image) loadPaletteFromSrc(state.image);
 })();
 </script>
 </body>
