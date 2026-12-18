@@ -217,6 +217,19 @@ body{transition:background-color .3s ease,color .3s ease}
 .ai-msg{animation:msgIn .2s ease both}
 @keyframes msgIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+
+/* ===== 自定义背景 ===== */
+.bg-panel{position:fixed;top:62px;right:16px;z-index:1001;width:min(300px,calc(100vw - 32px));background:var(--surface);
+  border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 12px 40px rgba(0,0,0,.18);display:none}
+.bg-panel.open{display:block}
+.bg-panel h3{font-size:13px;margin:0 0 8px;color:var(--ink)}
+.bg-panel label{display:block;font-size:11px;color:var(--muted);margin:10px 0 4px}
+.bg-row{display:flex;gap:8px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.bg-row input[type=color]{width:42px;height:30px;padding:0;border:1px solid var(--line);background:none;border-radius:6px}
+.bg-row input[type=text],.bg-row input[type=file]{flex:1;min-width:0;font-size:12px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--surface-2);color:var(--ink)}
+.bg-btn{font-size:12px;padding:6px 12px;border-radius:6px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer;font-family:inherit}
+.bg-btn:hover{border-color:var(--accent);color:var(--accent)}
+.bg-hint{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -225,6 +238,7 @@ body{transition:background-color .3s ease,color .3s ease}
   <span class="brand">风铃工作室官网</span>
   <div class="nav-tools">
     <span id="weather" title="实时天气">加载中...</span>
+    <button class="theme-btn" id="bgBtn" type="button" title="自定义背景" aria-label="自定义背景" style="width:auto;padding:0 8px;border-radius:6px;font-size:12px">背景</button>
     <button class="theme-btn" id="themeBtn" type="button" title="切换主题" aria-label="切换主题"><i class="fa fa-moon-o"></i></button>
   </div>
 </header>
@@ -782,6 +796,149 @@ const AI_SYSTEM = [
   var nav=document.querySelector('.doc-nav');
   if(!nav) return;
   window.addEventListener('scroll',function(){ nav.classList.toggle('scrolled', window.scrollY > 6); },{passive:true});
+})();
+</script>
+<div class="bg-panel" id="bgPanel" aria-hidden="true">
+  <h3>自定义背景</h3>
+  <label for="bgColor">背景颜色</label>
+  <div class="bg-row">
+    <input type="color" id="bgColor" value="#f7f3ea">
+    <button class="bg-btn" id="bgColorApply" type="button">应用</button>
+    <button class="bg-btn" id="bgColorClear" type="button">恢复默认</button>
+  </div>
+  <label for="bgFile">背景图片</label>
+  <div class="bg-row">
+    <input type="file" id="bgFile" accept="image/*">
+  </div>
+  <div class="bg-row">
+    <input type="text" id="bgUrl" placeholder="或粘贴图片链接 https://...">
+  </div>
+  <div class="bg-row">
+    <button class="bg-btn" id="bgUrlApply" type="button">用链接</button>
+    <button class="bg-btn" id="bgImgClear" type="button">清除图片</button>
+  </div>
+  <div class="bg-row">
+    <button class="bg-btn" id="bgReset" type="button">全部恢复默认</button>
+  </div>
+  <p class="bg-hint">只保存在本机浏览器里；上传的图片会自动压缩。</p>
+</div>
+<script>
+// ===== 自定义背景（仅预览版）=====
+(function () {
+  var KEY = 'fx-preview-bg';
+  var state = { color: '', image: '' };
+  try {
+    var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    if (saved && typeof saved === 'object') {
+      state.color = typeof saved.color === 'string' ? saved.color : '';
+      state.image = typeof saved.image === 'string' ? saved.image : '';
+    }
+  } catch (e) { }
+  var body = document.body;
+  var panel = document.getElementById('bgPanel');
+  var bgBtn = document.getElementById('bgBtn');
+  var colorInput = document.getElementById('bgColor');
+  var urlInput = document.getElementById('bgUrl');
+  var fileInput = document.getElementById('bgFile');
+  if (!panel || !bgBtn) return;
+
+  function scrim() {
+    var light = document.documentElement.getAttribute('data-theme') === 'light';
+    return light ? 'rgba(255,255,255,.55)' : 'rgba(10,12,16,.55)';
+  }
+  function apply() {
+    if (state.color) body.style.backgroundColor = state.color;
+    else body.style.backgroundColor = '';
+    if (state.image) {
+      body.style.backgroundImage = 'linear-gradient(' + scrim() + ',' + scrim() + '), url("' + String(state.image).replace(/"/g, '%22') + '")';
+      body.style.backgroundSize = 'cover';
+      body.style.backgroundPosition = 'center';
+      body.style.backgroundRepeat = 'no-repeat';
+    } else {
+      body.style.backgroundImage = '';
+      body.style.backgroundSize = '';
+      body.style.backgroundPosition = '';
+      body.style.backgroundRepeat = '';
+    }
+  }
+  function persist() {
+    try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
+    catch (e) { return false; }
+  }
+  function update() {
+    var prev = { color: state.color, image: state.image };
+    if (!persist()) {
+      state = prev;
+      alert('图片太大了，浏览器保存不下，换一张小一点的图片试试');
+      return;
+    }
+    apply();
+  }
+
+  bgBtn.addEventListener('click', function () {
+    panel.classList.toggle('open');
+    panel.setAttribute('aria-hidden', panel.classList.contains('open') ? 'false' : 'true');
+  });
+  document.addEventListener('click', function (e) {
+    if (!panel.classList.contains('open')) return;
+    if (panel.contains(e.target) || bgBtn.contains(e.target)) return;
+    panel.classList.remove('open');
+    panel.setAttribute('aria-hidden', 'true');
+  });
+
+  document.getElementById('bgColorApply').addEventListener('click', function () {
+    state.color = colorInput.value; update();
+  });
+  document.getElementById('bgColorClear').addEventListener('click', function () {
+    state.color = ''; update();
+  });
+  document.getElementById('bgUrlApply').addEventListener('click', function () {
+    var u = urlInput.value.trim();
+    if (!u) { alert('请先粘贴图片链接'); return; }
+    state.image = u; update();
+  });
+  document.getElementById('bgImgClear').addEventListener('click', function () {
+    state.image = ''; update();
+  });
+  document.getElementById('bgReset').addEventListener('click', function () {
+    state.color = ''; state.image = ''; update();
+    urlInput.value = '';
+    colorInput.value = '#f7f3ea';
+  });
+
+  fileInput.addEventListener('change', function () {
+    var file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { alert('请选择图片文件'); fileInput.value = ''; return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var img = new Image();
+      img.onload = function () {
+        var max = 1600, w = img.width, h = img.height;
+        if (w > max || h > max) { var k = Math.min(max / w, max / h); w = Math.round(w * k); h = Math.round(h * k); }
+        var c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        var data = c.toDataURL('image/jpeg', 0.82);
+        if (data.length > 3000000) data = c.toDataURL('image/jpeg', 0.6);
+        state.image = data;
+        update();
+        fileInput.value = '';
+      };
+      img.onerror = function () { alert('图片读取失败'); fileInput.value = ''; };
+      img.src = reader.result;
+    };
+    reader.onerror = function () { alert('图片读取失败'); fileInput.value = ''; };
+    reader.readAsDataURL(file);
+  });
+
+  // 跟随深浅色主题更新遮罩颜色
+  try {
+    new MutationObserver(function () { if (state.image) apply(); })
+      .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  } catch (e) { }
+
+  apply();
 })();
 </script>
 </body>
