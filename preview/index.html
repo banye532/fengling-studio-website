@@ -818,8 +818,7 @@ const AI_SYSTEM = [
   }
   btn.addEventListener('click',function(){
     const light=root.getAttribute('data-theme')==='light';
-    const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if(document.startViewTransition&&!reduced){
+    if(document.startViewTransition){
       document.startViewTransition(function(){ apply(light); });
     }else{
       apply(light);
