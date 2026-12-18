@@ -1,5 +1,5 @@
 {
-  "version": "1.5.0",
+  "version": "1.6.0",
   "url": "https://fengling-studio.surge.sh/app/",
-  "notes": "v1.5.0：新增下拉刷新；启动时自动检查更新，也可在「历程」页手动检查。"
+  "notes": "v1.6.0：官网新增「开源」页面，App 内也可查看源码入口。"
 }
