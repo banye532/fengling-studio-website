@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>下载 App · 风铃工作室</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:system-ui,-apple-system,'PingFang SC','Microsoft YaHei',sans-serif}
+html,body{min-height:100%;
+  background:#020410;
+  background-image:radial-gradient(circle at 10% 20%,rgba(20,30,70,.4) 0%,transparent 40%),radial-gradient(circle at 90% 80%,rgba(30,40,90,.3) 0%,transparent 40%);
+  background-repeat:no-repeat;background-size:cover;color:#e6edf3}
+.wrap{max-width:420px;margin:0 auto;padding:40px 20px 60px;text-align:center}
+.badge{display:inline-block;font-size:11px;color:#00ccff;border:1px solid rgba(0,150,255,.35);border-radius:999px;padding:2px 10px;margin-bottom:16px}
+.icon{width:96px;height:96px;border-radius:22px;box-shadow:0 10px 32px rgba(0,150,255,.3)}
+h1{font-size:24px;margin:16px 0 6px}
+.desc{font-size:13px;color:#8fa3c0;line-height:1.7}
+.meta{font-size:12px;color:#6b7f99;margin-top:10px}
+.btn{display:inline-block;margin-top:24px;padding:13px 34px;border-radius:10px;background:linear-gradient(135deg,#00ccff,#0066ff);
+  color:#fff;font-size:15px;font-weight:600;text-decoration:none;box-shadow:0 8px 24px rgba(0,120,220,.4)}
+.btn:hover{opacity:.92}
+.qr{width:160px;height:160px;background:#fff;border-radius:12px;padding:8px;margin:26px auto 6px;display:block}
+.qrnote{font-size:11px;color:#6b7f99}
+.notes{margin-top:28px;text-align:left;font-size:12px;color:#8fa3c0;line-height:1.9;background:rgba(12,17,34,.7);
+  border:1px solid rgba(0,150,255,.15);border-radius:14px;padding:16px 18px}
+.notes b{color:#e6edf3}
+.back{display:inline-block;margin-top:26px;font-size:13px;color:#60a5ff;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">Android App</div>
+  <img class="icon" src="icon.png" alt="风铃工作室">
+  <h1>风铃工作室 App</h1>
+  <p class="desc">官网内容装进原生应用<br>启动页 · 底部导航 · B站秒开</p>
+  <p class="meta">版本 v1.6.0 · Android 7.0 及以上 · 约 49 KB</p>
+
+  <a class="btn" href="fengling-studio.apk" download>下载 APK</a>
+
+  <img class="qr" src="qr.png" alt="下载二维码">
+  <p class="qrnote">手机扫一扫直接下载</p>
+
+  <div class="notes">
+    <b>安装提示</b><br>
+    · 手机会提示「未知来源」，选择允许/继续安装<br>
+    · vivo 等系统可能提示「未备案应用」，点继续安装即可（不影响使用）<br>
+    · 以后官网改内容，App 不用重新安装
+  </div>
+
+  <a class="back" href="../">← 返回风铃工作室官网</a>
+</div>
+<script>
+// 下载页访问量（单独计数，状态台读取）
+fetch('https://abacus.jasoncameron.dev/hit/fengling-studio/fengling-studio-app', { cache: 'no-store' }).catch(function () {});
+</script>
+</body>
+</html>
