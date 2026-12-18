@@ -10,7 +10,7 @@
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300,400,500,600&display=swap');
 *{margin:0;padding:0;box-sizing:border-box;font-family:'Inter',sans-serif}
-html{background:var(--fx-bg,#020410)}
+html{background:#020410}
 body{
   background:transparent;
   color:#e6edf3;
@@ -33,7 +33,7 @@ body::before{
   z-index:999;
 }
 .loader{
-  position:fixed;inset:0;background:var(--fx-bg,#020410);display:flex;align-items:center;justify-content:center;z-index:998;opacity:1;transition:opacity .6s ease;
+  position:fixed;inset:0;background:#020410;display:flex;align-items:center;justify-content:center;z-index:998;opacity:1;transition:opacity .6s ease;
 }
 .loader .bar{
   width:4px;height:36px;background:#00ccff;display:inline-block;margin:0 2px;border-radius:2px;animation:rise 1.2s infinite;
@@ -129,7 +129,7 @@ body::before{
 @keyframes rippleOut{0%{transform:scale(.25);opacity:.95}30%{opacity:.7}100%{transform:scale(8);opacity:0}}
 
 /* ---- 浅色主题 ---- */
-html[data-theme="light"]{background:var(--fx-bg,#eef3fb)}
+html[data-theme="light"]{background:#eef3fb}
 html[data-theme="light"],html[data-theme="light"] body{
   background:transparent;
   color:#1f2937;
@@ -150,7 +150,7 @@ html[data-theme="light"] .secondary{color:#3b6fd8}
 html[data-theme="light"] .text-gray-300{color:#374151}
 html[data-theme="light"] .text-gray-400{color:#4b5563}
 html[data-theme="light"] .bg-line{background:linear-gradient(to bottom,transparent,#7aa7ff,transparent)}
-html[data-theme="light"] .loader{background:var(--fx-bg,#eef3fb)}
+html[data-theme="light"] .loader{background:#eef3fb}
 html[data-theme="light"] .ripple{background:radial-gradient(circle,rgba(0,110,200,.22) 0%,rgba(0,110,200,.12) 40%,rgba(0,110,200,.04) 62%,transparent 72%)}
 html[data-theme="light"] .ai-fab{box-shadow:0 6px 24px rgba(0,120,200,.35)}
 html[data-theme="light"] .ai-panel{background:rgba(255,255,255,.97);border-color:rgba(0,120,200,.25);box-shadow:0 20px 60px rgba(15,40,80,.18)}
@@ -272,10 +272,10 @@ html[data-theme="light"] .mem-av{border-color:rgba(0,120,200,.25);background:#ff
 .pv{font-size:11px;color:#7f93ad;white-space:nowrap;font-variant-numeric:tabular-nums}
 html[data-theme="light"] .pv{color:#6b7280}
 
-/* ===== 自定义背景（预览版） ===== */
-.bg-panel{position:fixed;top:54px;right:12px;z-index:1002;width:min(300px,calc(100vw - 24px));background:rgba(10,15,30,.94);
+/* ===== 自定义背景 & 调色（预览版） ===== */
+.bg-panel{position:fixed;top:54px;right:12px;z-index:1002;width:min(320px,calc(100vw - 24px));background:rgba(10,15,30,.94);
   border:1px solid rgba(0,150,255,.3);border-radius:12px;padding:16px;color:#e6edf3;box-shadow:0 12px 40px rgba(0,0,0,.4);
-  display:none;backdrop-filter:blur(12px)}
+  display:none;backdrop-filter:blur(12px);max-height:calc(100vh - 70px);overflow-y:auto}
 .bg-panel.open{display:block}
 .bg-panel h3{font-size:13px;margin-bottom:8px;color:#fff;font-weight:600}
 .bg-panel label{display:block;font-size:11px;color:#9fb3c8;margin:10px 0 4px}
@@ -287,13 +287,61 @@ html[data-theme="light"] .pv{color:#6b7280}
   color:#cfe3f7;cursor:pointer;font-family:inherit}
 .bg-btn:hover{border-color:#00ccff;color:#00ccff}
 .bg-hint{font-size:11px;color:#7f93ad;margin-top:10px;line-height:1.6}
+.bg-chk{display:flex;align-items:center;gap:6px;font-size:12px;color:#9fb3c8;margin-top:6px}
+.bg-chk input{margin:0}
 html[data-theme="light"] .bg-panel{background:rgba(255,255,255,.96);border-color:rgba(0,120,200,.25);color:#1f2937;box-shadow:0 12px 40px rgba(0,30,60,.2)}
 html[data-theme="light"] .bg-panel h3{color:#0f172a}
-html[data-theme="light"] .bg-panel label{color:#6b7280}
+html[data-theme="light"] .bg-panel label,html[data-theme="light"] .bg-chk{color:#6b7280}
 html[data-theme="light"] .bg-row input[type=text],html[data-theme="light"] .bg-row input[type=file]{background:#fff;border-color:rgba(0,120,200,.25);color:#111827}
 html[data-theme="light"] .bg-btn{background:#fff;border-color:rgba(0,120,200,.25);color:#0b6aa8}
 html[data-theme="light"] .bg-btn:hover{border-color:#0077cc;color:#0077cc}
 html[data-theme="light"] .bg-hint{color:#6b7280}
+
+/* ===== 自定义主题（由调色面板生成的变量） ===== */
+html.fx-custom{background:linear-gradient(160deg,var(--fx-g1),var(--fx-g2)) fixed}
+html.fx-custom body::before{background-image:var(--fx-bg-image, none)}
+html.fx-custom,html.fx-custom body{color:var(--fx-body)}
+html.fx-custom .head-bar{background:var(--fx-panel);border-bottom-color:var(--fx-line);color:var(--fx-muted)}
+html.fx-custom #time{color:var(--fx-ink)}
+html.fx-custom .pv{color:var(--fx-muted)}
+html.fx-custom .theme-btn,html.fx-custom .menu-btn{background:var(--fx-panel);border-color:var(--fx-line);color:var(--fx-muted)}
+html.fx-custom .theme-btn:hover{color:var(--fx-accent);border-color:var(--fx-accent)}
+html.fx-custom .menu{background:var(--fx-panel);border-left-color:var(--fx-line)}
+html.fx-custom .menu-link{color:var(--fx-body);border-color:var(--fx-line)}
+html.fx-custom .menu-link:hover{background:var(--fx-accent-soft);color:var(--fx-accent);border-color:var(--fx-accent)}
+html.fx-custom .card,html.fx-custom .sum-card,html.fx-custom .mem-card,html.fx-custom .afd-link,
+html.fx-custom .stats-sec,html.fx-custom .stat-card,html.fx-custom .member-sec{background:var(--fx-panel);border-color:var(--fx-line);box-shadow:none}
+html.fx-custom .primary{color:var(--fx-accent)}
+html.fx-custom .secondary{color:var(--fx-accent-2)}
+html.fx-custom .page p,html.fx-custom .text-gray-300{color:var(--fx-body)}
+html.fx-custom .text-gray-400{color:var(--fx-muted)}
+html.fx-custom .timeline::before{background:var(--fx-line)}
+html.fx-custom .tl-dot{background:var(--fx-g1);border-color:var(--fx-accent);box-shadow:none}
+html.fx-custom .tl-item.current .tl-dot{background:var(--fx-accent)}
+html.fx-custom .tl-ver{color:var(--fx-accent)}
+html.fx-custom .tl-title,html.fx-custom .sum-card b,html.fx-custom .mem-stats b,html.fx-custom .mem-name,
+html.fx-custom .stat-kv b,html.fx-custom .stat-nm{color:var(--fx-ink)}
+html.fx-custom .tl-desc,html.fx-custom .sum-card span,html.fx-custom .mem-stats span,html.fx-custom .mem-role,
+html.fx-custom .pub-note,html.fx-custom .member-updated,html.fx-custom .stat-kv,html.fx-custom .stat-note{color:var(--fx-muted)}
+html.fx-custom .tl-badge{background:var(--fx-accent);border-color:var(--fx-accent);color:var(--fx-g1)}
+html.fx-custom .mem-link{color:var(--fx-accent);border-color:var(--fx-line)}
+html.fx-custom .ai-fab{background:linear-gradient(135deg,var(--fx-accent),var(--fx-accent-2))}
+html.fx-custom .ai-panel{background:var(--fx-panel);border-color:var(--fx-line)}
+html.fx-custom .ai-head{color:var(--fx-ink);border-bottom-color:var(--fx-line)}
+html.fx-custom .ai-msg.bot{background:var(--fx-bubble);border-color:var(--fx-line);color:var(--fx-ink)}
+html.fx-custom .ai-msg.user{background:var(--fx-accent-soft);border-color:var(--fx-line);color:var(--fx-ink)}
+html.fx-custom .ai-chip{background:var(--fx-accent-soft);border-color:var(--fx-line);color:var(--fx-muted)}
+html.fx-custom .ai-input{background:var(--fx-bubble);border-color:var(--fx-line);color:var(--fx-ink)}
+html.fx-custom .ai-send{background:var(--fx-accent)}
+html.fx-custom .ai-close{color:var(--fx-muted)}
+html.fx-custom .loader{background:var(--fx-g1)}
+html.fx-custom .loader .bar{background:var(--fx-accent)}
+html.fx-custom .ripple{background:radial-gradient(circle,var(--fx-accent-soft) 0%,transparent 70%)}
+html.fx-custom .bg-line{background:linear-gradient(to bottom,transparent,var(--fx-accent),transparent)}
+html.fx-custom .afd-link a{color:var(--fx-accent)}
+html.fx-custom .card a,html.fx-custom .page a{color:var(--fx-accent)}
+html.fx-custom .head-bar,html.fx-custom .card,html.fx-custom .menu,html.fx-custom .ai-panel,
+html.fx-custom .sum-card,html.fx-custom .mem-card,html.fx-custom .body{transition:background-color .4s ease,color .4s ease,border-color .4s ease}
 </style>
 </head>
 <body>
@@ -305,7 +353,7 @@ html[data-theme="light"] .bg-hint{color:#6b7280}
 <div class="head-bar">
   <div><span id="time">--:--:--</span> &nbsp; <span id="date">--/--</span><span class="pv" id="visitLine" style="display:none"> · <span id="visitCount">0</span> 次访问</span></div>
   <div class="head-right">
-    <button class="theme-btn" id="bgBtn" type="button" title="自定义背景" aria-label="自定义背景" style="width:auto;padding:0 8px;border-radius:8px;font-size:12px">背景</button>
+    <button class="theme-btn" id="bgBtn" type="button" title="自定义背景与配色" aria-label="自定义背景与配色" style="width:auto;padding:0 8px;border-radius:8px;font-size:12px">背景</button>
     <button class="theme-btn" id="themeBtn" type="button" title="切换浅色模式" aria-label="切换主题"><i class="fa fa-moon-o"></i></button>
     <div id="weather" title="实时天气">加载中...</div>
   </div>
@@ -1033,75 +1081,157 @@ const TOKEN_KEY = 'fx-token';
 })();
 </script>
 <div class="bg-panel" id="bgPanel" aria-hidden="true">
-  <h3>自定义背景</h3>
-  <label for="bgColor">全局背景颜色</label>
+  <h3>调色与背景</h3>
+  <label for="bgAccent">主题色（浅色 / 深色一起同步）</label>
   <div class="bg-row">
-    <input type="color" id="bgColor" value="#020410">
-    <button class="bg-btn" id="bgColorApply" type="button">应用</button>
-    <button class="bg-btn" id="bgColorClear" type="button">恢复默认</button>
-  </div>
-  <label for="bgFile">背景图片</label>
-  <div class="bg-row">
-    <input type="file" id="bgFile" accept="image/*">
+    <input type="color" id="bgAccent" value="#00ccff">
+    <span style="font-size:11px;color:#8fa3c0">用于按钮、链接、高亮与边框</span>
   </div>
   <div class="bg-row">
-    <input type="text" id="bgUrl" placeholder="或粘贴图片链接 https://...">
+    <label class="bg-chk" style="margin:0"><input type="checkbox" id="bgAuto" checked> 自动渐变（跟随主题色生成，深浅色各一套）</label>
   </div>
+  <label>背景渐变起色 / 止色</label>
+  <div class="bg-row">
+    <input type="color" id="bgG1" value="#020410"><span style="color:#8fa3c0">→</span><input type="color" id="bgG2" value="#0a0f1e">
+  </div>
+  <div class="bg-row">
+    <button class="bg-btn" id="bgApply" type="button">应用调色</button>
+    <button class="bg-btn" id="bgReset" type="button">恢复默认</button>
+  </div>
+  <label for="bgFile">背景图片（可选）</label>
+  <div class="bg-row"><input type="file" id="bgFile" accept="image/*"></div>
+  <div class="bg-row"><input type="text" id="bgUrl" placeholder="或粘贴图片链接 https://..."></div>
   <div class="bg-row">
     <button class="bg-btn" id="bgUrlApply" type="button">用链接</button>
     <button class="bg-btn" id="bgImgClear" type="button">清除图片</button>
   </div>
-  <div class="bg-row">
-    <button class="bg-btn" id="bgReset" type="button">全部恢复默认</button>
-  </div>
-  <p class="bg-hint">颜色会作为整站背景色生效；图片会自动压缩。设置只保存在本机浏览器。</p>
+  <p class="bg-hint">主题色会同时应用到浅色和深色模式；设置只保存在本机浏览器，图片会自动压缩。</p>
 </div>
 <script>
-// ===== 自定义背景（预览版，全局背景色）=====
+// ===== 自定义背景与调色（预览版，全局变量，深浅色同步）=====
 (function () {
-  var KEY = 'fx-preview-bg';
+  var KEY = 'fx-preview-bg2';
   var root = document.documentElement;
-  var state = { color: '', image: '' };
+  var state = { accent: '', autoGrad: true, g1: '', g2: '', image: '' };
   try {
     var saved = JSON.parse(localStorage.getItem(KEY) || '{}');
     if (saved && typeof saved === 'object') {
-      state.color = typeof saved.color === 'string' ? saved.color : '';
-      state.image = typeof saved.image === 'string' ? saved.image : '';
+      state.accent = saved.accent || '';
+      state.autoGrad = saved.autoGrad !== false;
+      state.g1 = saved.g1 || '';
+      state.g2 = saved.g2 || '';
+      state.image = saved.image || '';
     }
   } catch (e) { }
   var panel = document.getElementById('bgPanel');
   var bgBtn = document.getElementById('bgBtn');
-  var colorInput = document.getElementById('bgColor');
+  var accentInput = document.getElementById('bgAccent');
+  var autoInput = document.getElementById('bgAuto');
+  var g1Input = document.getElementById('bgG1');
+  var g2Input = document.getElementById('bgG2');
   var urlInput = document.getElementById('bgUrl');
   var fileInput = document.getElementById('bgFile');
   if (!panel || !bgBtn) return;
 
-  function scrim() {
-    var light = root.getAttribute('data-theme') === 'light';
-    return light ? 'rgba(255,255,255,.55)' : 'rgba(10,12,16,.55)';
+  function rgb(hex) {
+    hex = String(hex || '').replace('#', '');
+    if (hex.length === 3) hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+    var n = parseInt(hex, 16);
+    if (isNaN(n)) return { r: 0, g: 0, b: 0 };
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
   }
-  function apply() {
-    if (state.color) root.style.setProperty('--fx-bg', state.color);
-    else root.style.removeProperty('--fx-bg');
+  function hex2(r, g, b) {
+    return '#' + [r, g, b].map(function (v) {
+      v = Math.max(0, Math.min(255, Math.round(v)));
+      return v.toString(16).padStart(2, '0');
+    }).join('');
+  }
+  function mix(a, b, t) {
+    var x = rgb(a), y = rgb(b);
+    return hex2(x.r + (y.r - x.r) * t, x.g + (y.g - x.g) * t, x.b + (y.b - x.b) * t);
+  }
+  function lum(hex) {
+    var c = rgb(hex);
+    return (0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b) / 255;
+  }
+  function rgba(hex, a) {
+    var c = rgb(hex);
+    return 'rgba(' + c.r + ',' + c.g + ',' + c.b + ',' + a + ')';
+  }
+
+  function clearVars() {
+    ['--fx-g1','--fx-g2','--fx-bg1','--fx-bg2','--fx-accent','--fx-accent-2','--fx-accent-soft',
+     '--fx-panel','--fx-line','--fx-ink','--fx-body','--fx-muted','--fx-bubble'].forEach(function (k) {
+      root.style.removeProperty(k);
+    });
+    root.classList.remove('fx-custom');
+  }
+
+  function applyPalette() {
+    if (!state.accent) { clearVars(); return; }
+    var light = root.getAttribute('data-theme') === 'light';
+    var accent = state.accent;
+    var g1 = state.g1, g2 = state.g2;
+    if (state.autoGrad || !g1 || !g2) {
+      if (light) {
+        g1 = mix(accent, '#ffffff', 0.88);
+        g2 = mix(accent, '#ffffff', 0.78);
+      } else {
+        g1 = mix(accent, '#05070d', 0.90);
+        g2 = mix(accent, '#05070d', 0.80);
+      }
+      g1Input.value = g1; g2Input.value = g2;
+    }
+    var avg = mix(g1, g2, 0.5);
+    var dark = lum(avg) < 0.45;
+    var ink = dark ? '#e9eef5' : '#12161d';
+    var body = dark ? '#c9d3e0' : '#2f3642';
+    var muted = mix(body, avg, 0.45);
+    var panel = dark ? mix(avg, ink, 0.08) : mix(avg, '#ffffff', 0.72);
+    var line = mix(avg, ink, 0.18);
+    var bubble = dark ? mix(avg, ink, 0.10) : mix(avg, '#ffffff', 0.45);
+    var ac = accent;
+    if (dark && lum(ac) < 0.35) ac = mix(ac, '#ffffff', 0.40);
+    if (!dark && lum(ac) > 0.72) ac = mix(ac, '#000000', 0.25);
+    var ac2 = dark ? mix(ac, '#ffffff', 0.2) : mix(ac, '#000000', 0.15);
+    root.style.setProperty('--fx-g1', g1);
+    root.style.setProperty('--fx-g2', g2);
+    root.style.setProperty('--fx-accent', ac);
+    root.style.setProperty('--fx-accent-2', ac2);
+    root.style.setProperty('--fx-accent-soft', rgba(ac, 0.16));
+    root.style.setProperty('--fx-panel', panel);
+    root.style.setProperty('--fx-line', line);
+    root.style.setProperty('--fx-ink', ink);
+    root.style.setProperty('--fx-body', body);
+    root.style.setProperty('--fx-muted', muted);
+    root.style.setProperty('--fx-bubble', bubble);
+    root.classList.add('fx-custom');
+  }
+
+  function applyImage() {
     if (state.image) {
+      var light = root.getAttribute('data-theme') === 'light';
+      var scrim = light ? 'rgba(255,255,255,.55)' : 'rgba(10,12,16,.55)';
       root.style.setProperty('--fx-bg-image',
-        'linear-gradient(' + scrim() + ',' + scrim() + '), url("' + String(state.image).replace(/"/g, '%22') + '")');
+        'linear-gradient(' + scrim + ',' + scrim + '), url("' + String(state.image).replace(/"/g, '%22') + '")');
     } else {
       root.style.removeProperty('--fx-bg-image');
     }
   }
+  function applyAll() { applyPalette(); applyImage(); }
+
   function persist() {
     try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
     catch (e) { return false; }
   }
   function update() {
-    var prev = { color: state.color, image: state.image };
+    var prev = { accent: state.accent, autoGrad: state.autoGrad, g1: state.g1, g2: state.g2, image: state.image };
     if (!persist()) {
       state = prev;
       alert('图片太大了，浏览器保存不下，换一张小一点的图片试试');
       return;
     }
-    apply();
+    applyAll();
   }
 
   bgBtn.addEventListener('click', function () {
@@ -1114,11 +1244,25 @@ const TOKEN_KEY = 'fx-token';
     panel.classList.remove('open');
     panel.setAttribute('aria-hidden', 'true');
   });
-  document.getElementById('bgColorApply').addEventListener('click', function () {
-    state.color = colorInput.value; update();
+
+  autoInput.addEventListener('change', function () {
+    g1Input.disabled = autoInput.checked;
+    g2Input.disabled = autoInput.checked;
   });
-  document.getElementById('bgColorClear').addEventListener('click', function () {
-    state.color = ''; update();
+
+  document.getElementById('bgApply').addEventListener('click', function () {
+    state.accent = accentInput.value;
+    state.autoGrad = autoInput.checked;
+    state.g1 = g1Input.value;
+    state.g2 = g2Input.value;
+    update();
+  });
+  document.getElementById('bgReset').addEventListener('click', function () {
+    state = { accent: '', autoGrad: true, g1: '', g2: '', image: '' };
+    update();
+    autoInput.checked = true; g1Input.disabled = true; g2Input.disabled = true;
+    accentInput.value = '#00ccff';
+    urlInput.value = '';
   });
   document.getElementById('bgUrlApply').addEventListener('click', function () {
     var u = urlInput.value.trim();
@@ -1128,10 +1272,7 @@ const TOKEN_KEY = 'fx-token';
   document.getElementById('bgImgClear').addEventListener('click', function () {
     state.image = ''; update();
   });
-  document.getElementById('bgReset').addEventListener('click', function () {
-    state.color = ''; state.image = ''; update();
-    urlInput.value = ''; colorInput.value = '#020410';
-  });
+
   fileInput.addEventListener('change', function () {
     var file = fileInput.files && fileInput.files[0];
     if (!file) return;
@@ -1156,11 +1297,21 @@ const TOKEN_KEY = 'fx-token';
     reader.onerror = function () { alert('图片读取失败'); fileInput.value = ''; };
     reader.readAsDataURL(file);
   });
+
+  // 主题切换时重新计算（浅色 / 深色各一套，同步同一主题色）
   try {
-    new MutationObserver(function () { if (state.image) apply(); })
+    new MutationObserver(function () { applyAll(); })
       .observe(root, { attributes: true, attributeFilter: ['data-theme'] });
   } catch (e) { }
-  apply();
+
+  // 初始化表单
+  accentInput.value = state.accent || '#00ccff';
+  autoInput.checked = state.autoGrad;
+  g1Input.disabled = state.autoGrad;
+  g2Input.disabled = state.autoGrad;
+  if (state.g1) g1Input.value = state.g1;
+  if (state.g2) g2Input.value = state.g2;
+  applyAll();
 })();
 </script>
 </body>
