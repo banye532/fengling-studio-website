@@ -1,5 +1,5 @@
 {
-  "version": "1.6.1",
+  "version": "1.6.2",
   "url": "https://fengling-studio.surge.sh/app/",
-  "notes": "v1.6.1：同步官网最新配色、背景与界面动画，建议更新体验。"
+  "notes": "v1.6.2：启动页新增加载进度条，打开 App 更清楚。"
 }
