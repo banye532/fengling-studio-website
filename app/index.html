@@ -25,6 +25,17 @@ h1{font-size:24px;margin:16px 0 6px}
   border:1px solid rgba(0,150,255,.15);border-radius:14px;padding:16px 18px}
 .notes b{color:#e6edf3}
 .back{display:inline-block;margin-top:26px;font-size:13px;color:#60a5ff;text-decoration:none}
+.more-apps{margin-top:32px;padding-top:24px;border-top:1px solid rgba(0,150,255,.16)}
+.section-label{font-size:11px;letter-spacing:.16em;color:#00ccff;opacity:.85;margin-bottom:16px}
+.app-card{display:flex;align-items:center;gap:14px;text-align:left;background:rgba(12,17,34,.7);
+  border:1px solid rgba(0,150,255,.15);border-radius:16px;padding:16px}
+.app-card-icon{width:64px;height:64px;border-radius:16px;flex:none;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.app-card-body{min-width:0;flex:1}
+.app-card h3{font-size:17px;margin:0 0 4px;color:#e6edf3}
+.app-card h3 small{font-size:11px;font-weight:400;color:#6b7f99;margin-left:4px}
+.app-card p{font-size:12px;color:#8fa3c0;line-height:1.65;margin:0}
+.app-card .meta{margin-top:4px;color:#6b7f99}
+.app-card .btn{margin-top:10px;padding:8px 18px;font-size:13px}
 </style>
 </head>
 <body>
@@ -35,7 +46,7 @@ h1{font-size:24px;margin:16px 0 6px}
   <p class="desc">官网内容装进原生应用<br>启动页 · 底部导航 · B站秒开</p>
   <p class="meta">版本 v1.6.3 · Android 7.0 及以上 · 约 53 KB</p>
 
-  <a class="btn" href="fengling-studio.apk" download>下载 APK</a>
+  <a class="btn" id="fenglingDownload" href="fengling-studio.apk" download>下载 APK</a>
   <p class="meta" id="autoTip" style="display:none;color:#00ccff">正在下载新版 App…</p>
 
   <img class="qr" src="qr.png" alt="下载二维码">
@@ -48,6 +59,19 @@ h1{font-size:24px;margin:16px 0 6px}
     · 以后官网改内容，App 不用重新安装
   </div>
 
+  <div class="more-apps">
+    <div class="section-label">更多应用</div>
+    <div class="app-card">
+      <img class="app-card-icon" src="batterylens.png" alt="电池透镜 BatteryLens">
+      <div class="app-card-body">
+        <h3>电池透镜 <small>BatteryLens</small></h3>
+        <p>查看电池状态、实时趋势与系统电池用量</p>
+        <p class="meta">版本 v1.0.0 · Android 7.0 及以上 · 约 326 KB</p>
+        <a class="btn" href="BatteryLens-1.0.0.apk" download>下载 APK</a>
+      </div>
+    </div>
+  </div>
+
   <a class="back" href="../">← 返回风铃工作室官网</a>
 </div>
 <script>
@@ -56,7 +80,7 @@ h1{font-size:24px;margin:16px 0 6px}
   if (!/[?&]from=app\b/.test(location.search)) return;
   var tip = document.getElementById('autoTip');
   if (tip) tip.style.display = 'block';
-  var a = document.querySelector('a.btn');
+  var a = document.getElementById('fenglingDownload');
   if (a) setTimeout(function () { try { a.click(); } catch (e) { } }, 500);
 })();
 // 下载页访问量（单独计数，状态台读取）
