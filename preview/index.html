@@ -260,6 +260,26 @@ html[data-theme="light"] .stat-kv b{color:#111827}
 html[data-theme="light"] .pub-total{color:#0b6aa8}
 html[data-theme="light"] .pub-note{color:#6b7280}
 
+/* ===== B站数据刷新按钮 ===== */
+.bili-refresh-row{display:flex;align-items:center;justify-content:center;gap:10px;margin:14px 12px 0;min-height:34px}
+.bili-refresh-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:999px;
+  font-size:12.5px;font-family:inherit;cursor:pointer;color:#bfe9ff;background:rgba(0,150,255,.08);
+  border:1px solid rgba(0,150,255,.3);transition:background .2s ease,border-color .2s ease,transform .15s ease}
+.bili-refresh-btn:hover{background:rgba(0,150,255,.16);border-color:#00ccff;color:#00e0ff}
+.bili-refresh-btn:active{transform:scale(.96)}
+.bili-refresh-btn:disabled{opacity:.65;cursor:default;transform:none}
+.bili-refresh-btn .fa-refresh{transition:transform .2s}
+.bili-refresh-btn.loading .fa-refresh{animation:biliSpin .8s linear infinite}
+@keyframes biliSpin{to{transform:rotate(360deg)}}
+.bili-refresh-msg{font-size:11.5px;color:#6b7f99;min-width:1em}
+.bili-refresh-msg.ok{color:#4ade80}
+.bili-refresh-msg.err{color:#fca5a5}
+html[data-theme="light"] .bili-refresh-btn{background:rgba(0,120,200,.06);border-color:rgba(0,120,200,.25);color:#0b6aa8}
+html[data-theme="light"] .bili-refresh-btn:hover{background:rgba(0,120,200,.12);border-color:#0077cc;color:#0077cc}
+html[data-theme="light"] .bili-refresh-msg{color:#6b7280}
+html[data-theme="light"] .bili-refresh-msg.ok{color:#15803d}
+html[data-theme="light"] .bili-refresh-msg.err{color:#b91c1c}
+
 /* ===== 团队成员 + 数据 ===== */
 .sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 12px 16px}
 .sum-card{background:rgba(12,17,34,.7);border:1px solid rgba(0,150,255,.15);border-radius:14px;padding:14px 12px;text-align:left}
@@ -349,6 +369,9 @@ html.fx-custom .tl-title,html.fx-custom .sum-card b,html.fx-custom .mem-stats b,
 html.fx-custom .stat-kv b,html.fx-custom .stat-nm{color:var(--fx-ink)}
 html.fx-custom .tl-desc,html.fx-custom .sum-card span,html.fx-custom .mem-stats span,html.fx-custom .mem-role,
 html.fx-custom .pub-note,html.fx-custom .member-updated,html.fx-custom .stat-kv,html.fx-custom .stat-note{color:var(--fx-muted)}
+html.fx-custom .bili-refresh-btn{background:var(--fx-accent-soft);border-color:var(--fx-line);color:var(--fx-accent)}
+html.fx-custom .bili-refresh-btn:hover{border-color:var(--fx-accent)}
+html.fx-custom .bili-refresh-msg{color:var(--fx-muted)}
 html.fx-custom .tl-badge{background:var(--fx-accent);border-color:var(--fx-accent);color:var(--fx-g1)}
 html.fx-custom .mem-link{color:var(--fx-accent);border-color:var(--fx-line)}
 html.fx-custom .ai-fab{background:linear-gradient(135deg,var(--fx-accent),var(--fx-accent-2))}
@@ -427,6 +450,10 @@ html.fx-custom .sum-card,html.fx-custom .mem-card,html.fx-custom .body{transitio
     <div class="sum-grid" id="sumGrid"></div>
     <div class="mem-list" id="teamList"></div>
     <p class="pub-note" id="teamNote"></p>
+    <div class="bili-refresh-row">
+      <button class="bili-refresh-btn" id="biliRefresh" type="button"><i class="fa fa-refresh" aria-hidden="true"></i> 刷新 B 站数据</button>
+      <span class="bili-refresh-msg" id="biliRefreshMsg" aria-live="polite"></span>
+    </div>
     <div class="afd-link">
       <a href="https://www.ifdian.net/a/banye-114514" target="_blank" class="primary underline">支持我们 → 爱发电</a>
     </div>
@@ -1057,25 +1084,58 @@ const TOKEN_KEY = 'fx-token';
       teamList.appendChild(card);
     });
 
-    noteEl.textContent = (updated ? '数据快照：' + updated : '') + '；播放为已发布稿件合计；每次打开本页自动尝试刷新';
+    noteEl.textContent = (updated ? '数据快照：' + updated : '') + '；播放为已发布稿件合计；每次打开本页自动尝试刷新，也可点下方按钮手动刷新';
   }
 
   function refresh() {
-    fetch(PUB_API + '?t=' + Date.now()).then(r => r.ok ? r.json() : null).then(d => {
-      if (!d || !Array.isArray(d.rows) || !d.rows.length) return;
-      rows = TEAM.map((t, i) => {
-        const live = d.rows[i] || {};
-        return Object.assign({}, t, {
-          name: live.name || t.name, face: live.face || t.face,
-          fans: live.fans, videos: live.videos, likes: live.likes,
-          plays: live.plays === null || live.plays === undefined ? t.plays : live.plays
+    var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 8000);
+    return fetch(PUB_API + '?t=' + Date.now(), ctrl ? { cache: 'no-store', signal: ctrl.signal } : { cache: 'no-store' })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        clearTimeout(timer);
+        if (!d || !Array.isArray(d.rows) || !d.rows.length) return false;
+        rows = TEAM.map((t, i) => {
+          const live = d.rows[i] || {};
+          return Object.assign({}, t, {
+            name: live.name || t.name, face: live.face || t.face,
+            fans: live.fans, videos: live.videos, likes: live.likes,
+            plays: live.plays === null || live.plays === undefined ? t.plays : live.plays
+          });
         });
+        render((d.updated || '').slice(0, 10));
+        return true;
+      })
+      .catch(() => {
+        clearTimeout(timer);
+        return false;
       });
-      render((d.updated || '').slice(0, 10));
-    }).catch(() => {});
   }
 
   render('2026-12-14');
+
+  // 手动刷新按钮
+  const refreshBtn = document.getElementById('biliRefresh');
+  const refreshMsg = document.getElementById('biliRefreshMsg');
+  if (refreshBtn) {
+    refreshBtn.addEventListener('click', function () {
+      if (refreshBtn.disabled) return;
+      refreshBtn.disabled = true;
+      refreshBtn.classList.add('loading');
+      if (refreshMsg) {
+        refreshMsg.textContent = '正在获取最新数据…';
+        refreshMsg.className = 'bili-refresh-msg';
+      }
+      refresh().then(function (ok) {
+        refreshBtn.disabled = false;
+        refreshBtn.classList.remove('loading');
+        if (refreshMsg) {
+          refreshMsg.textContent = ok ? '已刷新' : '刷新失败，稍后再试';
+          refreshMsg.className = 'bili-refresh-msg ' + (ok ? 'ok' : 'err');
+        }
+      });
+    });
+  }
 
   // 打开团队成员页时刷新
   document.querySelectorAll('.menu-link').forEach(a => {
