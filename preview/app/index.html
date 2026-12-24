@@ -36,6 +36,7 @@ h1{font-size:24px;margin:16px 0 6px}
   <p class="meta">版本 v1.6.3 · Android 7.0 及以上 · 约 53 KB</p>
 
   <a class="btn" href="fengling-studio.apk" download>下载 APK</a>
+  <p class="meta" id="autoTip" style="display:none;color:#00ccff">正在下载新版 App…</p>
 
   <img class="qr" src="qr.png" alt="下载二维码">
   <p class="qrnote">手机扫一扫直接下载</p>
@@ -50,6 +51,14 @@ h1{font-size:24px;margin:16px 0 6px}
   <a class="back" href="../">← 返回风铃工作室官网</a>
 </div>
 <script>
+// 从 App 内点击「去更新」时自动开始下载（旧版 App 仍走浏览器）
+(function () {
+  if (!/[?&]from=app\b/.test(location.search)) return;
+  var tip = document.getElementById('autoTip');
+  if (tip) tip.style.display = 'block';
+  var a = document.querySelector('a.btn');
+  if (a) setTimeout(function () { try { a.click(); } catch (e) { } }, 500);
+})();
 // 下载页访问量（单独计数，状态台读取）
 fetch('https://abacus.jasoncameron.dev/hit/fengling-studio/fengling-studio-app', { cache: 'no-store' }).catch(function () {});
 </script>
