@@ -1,5 +1,6 @@
 {
-  "version": "1.6.2",
+  "version": "1.6.3",
   "url": "https://fengling-studio.surge.sh/app/",
-  "notes": "v1.6.2：启动页新增加载进度条，打开 App 更清楚。"
+  "apk": "https://fengling-studio.surge.sh/app/fengling-studio-1.6.3.apk",
+  "notes": "v1.6.3：B站数据已更新；App 支持后台下载更新，下载完成后点「安装」即可。"
 }

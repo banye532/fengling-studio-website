@@ -87,7 +87,7 @@ const BILI_ACCOUNTS = [
   { name: '朔望夕阳', mid: '3691002567067977' },
   { name: '青澜睡不醒', mid: '3493116745091881' },
   { name: '青芥lz', mid: '3546730708601610' },
-  { name: '零不道', mid: '2047288123' }
+  { name: '凌不道', mid: '2047288123' }
 ];
 const SELF_MID = '3493116745091881';
 const BILI_UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
